@@ -1,7 +1,10 @@
 import { create } from 'zustand'
+import { devtools } from 'zustand/middleware'
 import noteService from './services/notes'
 
-const useNoteStore = create(set => ({
+
+
+const useNoteStore = create(( set, get ) => ({
   notes: [],
   filter: 'all',
   actions: {
@@ -12,15 +15,14 @@ const useNoteStore = create(set => ({
       }))
     },
     toggleImportance: async (id) => {
-      const note = useNoteStore.getState().notes.find(n => n.id === id)
+      const note = get().notes.find(n => n.id === id)
       const updated = await noteService.update(
-        id, { ...note, important: !note.important }
+        id, {...note, important: !note.important }
       )
       set(state => ({
         notes: state.notes.map(n => n.id === id ? updated : n)
       }))
     },
-
     setFilter: value => set(() => ({ 
       filter: value 
     })),
@@ -31,6 +33,8 @@ const useNoteStore = create(set => ({
   }
 }))
 
+export default useNoteStore
+
 export const useNotes = () => {
   const notes = useNoteStore(state => state.notes) 
   const filter = useNoteStore(state => state.filter)
@@ -40,6 +44,8 @@ export const useNotes = () => {
 
   return notes
 }
+
+export const useFilter = () => useNoteStore((state) => state.filter)
 export const useNoteActions = () => useNoteStore(state => 
   state.actions
 )

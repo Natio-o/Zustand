@@ -26,14 +26,14 @@ const createNew = async(content) => {
   return await response.json()
 }
 
-const update = async (idID, note) => {
+const update = async (id, note) => {
   const response = await fetch(`${baseUrl}/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json'},
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(note),
   })
 
-  if (!response.ok) {
+  if (!response.ok){
     throw new Error('Failed to update note')
   }
 
